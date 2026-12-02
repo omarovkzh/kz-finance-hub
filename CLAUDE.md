@@ -1,0 +1,92 @@
+@AGENTS.md
+
+# KZ Finance Hub
+
+A web app for people in Kazakhstan: one **financial profile**, entered once, reused by every tool (salary, later mortgage, savings goal, city comparison, ИП taxes). Portfolio flagship and possible startup, so correctness, transparency and clean architecture matter more than speed.
+
+## Differentiators to protect in every decision
+
+1. Shared profile across tools (not isolated calculators).
+2. Transparency: every formula and rate links to its legal or official source and shows a "last verified" date.
+3. Privacy: no accounts, no server-side storage of personal data; the profile lives only in the browser.
+4. Bilingual UI (Russian and Kazakh), plain language, no jargon.
+5. Honest disclaimers: estimates, not tax or financial advice. No promotion of financial products.
+
+## Stack
+
+Next.js (App Router) + TypeScript (strict) + Tailwind CSS 4, next-intl (ru, kk), zod, Vitest, ESLint + Prettier, GitHub Actions, Vercel. Node 22+ (CI uses 22). Read `node_modules/next/dist/docs/` before writing Next.js code; this version differs from older docs (see AGENTS.md).
+
+## Commands
+
+| Task                      | Command                                   |
+| ------------------------- | ----------------------------------------- |
+| Dev server                | `npm run dev`                             |
+| Unit tests                | `npm run test`                            |
+| Tests in watch mode       | `npm run test:watch`                      |
+| Lint                      | `npm run lint`                            |
+| Typecheck                 | `npm run typecheck`                       |
+| Lint + typecheck + tests  | `npm run check`                           |
+| Format / check formatting | `npm run format` / `npm run format:check` |
+| Production build          | `npm run build`                           |
+
+After every step run `npm run check` and show the results.
+
+## Architecture rules
+
+```
+src/engine/    pure calculation functions + rules data + tests. NO react/next/next-intl/profile/modules/i18n imports (ESLint-enforced).
+src/modules/   each tool is an independent module (salary, later others) declaring the profile fields it needs.
+src/profile/   profile schema (zod), localStorage persistence, clear-data.
+src/app/       routes, layouts, language switcher.
+src/components/ shared UI.
+src/i18n/      ru and kk message files.
+```
+
+- Adding a module must not touch other modules: one new folder under `src/modules/` plus one line in `src/modules/registry.ts`. Module messages live in the module's own folder.
+- Modules never import from each other. Shared code goes to `engine`, `profile` or `components`.
+- The engine takes rules as an argument; it never imports UI code or reads the profile.
+
+## No hardcoded rates (hard rule)
+
+Tax and contribution values (rates, МРП, МЗП, caps, thresholds, deduction sizes) live **only** in versioned data files under `src/engine/rules/data/`. Each rule has: `value`, `unit`, `source` (title, article, https URL), `effective_from`, `last_verified`, `confidence`. Calculation code must not contain these numbers. Never invent a number: if a rule is uncertain, mark it `needs_accountant` or `unverified` in the data file, and the UI shows that marker.
+
+## Money and numbers
+
+- Money is integer tenge. Rates are basis points. Multiplication goes through one overflow-safe helper (BigInt inside). No floating-point money.
+- One rounding policy, defined in one place, marked unverified until an accountant confirms it.
+- User input goes through the single `parseAmount` function. Nothing else parses amounts.
+
+## Privacy and analytics principles
+
+- No accounts, no cookies, no server-side storage of personal data by our app.
+- The financial profile and any calculation input **never leave the browser**: never in URLs or query strings, never in analytics events or properties, never in feedback links, never in logs.
+- Allowed: cookieless, page-level analytics only. Event properties (if any) must be coarse and non-identifying (e.g. `locale`, `tool`, `returning: true`).
+- Any new third-party script or processor needs explicit approval first.
+- The privacy notice page (ru/kk) lists exactly what is and is not collected, including what we do not control: the hosting provider's request logs, and that a feedback email reveals the sender's address.
+- Feedback is a plain `mailto:` link containing only tool id, locale and rules year.
+
+## i18n
+
+All user-visible strings live in message files (`src/i18n/messages/{ru,kk}.json`, plus per-module files). No literal UI text in components. Numbers inside translated text come from the rules data via placeholders, never copied into translations. Locale lives in the URL; the locale cookie is disabled.
+
+## Testing
+
+- Test-first for the engine. Expected values come from the law text or an independent source (official KGD material, an accountant), **never from our own implementation's output**.
+- A worked example stays `it.todo` until an independent source has confirmed it.
+- Cover edge cases: zero, caps and floors (1, 7, 20, 40, 50 МЗП), base deduction off, very large numbers, parser inputs such as "500 000", "500000,5", spaces, negative, non-numeric.
+
+## Code style
+
+TypeScript strict (plus `noUncheckedIndexedAccess`). Prefer small pure functions and explicit types at module boundaries. Prettier decides formatting (`npm run format`). Accessibility basics: semantic landmarks, labelled inputs, visible focus, sufficient contrast, keyboard operable, mobile-first layout.
+
+## Workflow
+
+- One step at a time, in the order of the approved plan. After each step: tests, lint, typecheck, then suggest a commit message.
+- Do not commit, push, deploy or create remote resources unless the user says so.
+- Explain non-obvious decisions briefly (the owner is a junior developer who must defend them in interviews).
+
+## Decisions log
+
+- 2026 rules only are marked verified (read from adilet.zan.kz on 2026-12-02). 2027 is added after the signed budget law publishes МРП 2027.
+- `cacheComponents` and `partialPrefetching` (enabled by the create-next-app template) are off: all pages are static, and they add complexity without benefit. Revisit if needed.
+- Geist font removed: it has no Cyrillic. The design pass picks a font covering Cyrillic Extended (Kazakh letters).
