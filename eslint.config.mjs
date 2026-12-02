@@ -45,6 +45,15 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // "No hardcoded rates": payroll calculation code may not contain numeric literals other than
+  // 0 and 1. Every rate, cap and threshold comes from the rules data via PayrollParams.
+  {
+    files: ["src/engine/payroll/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-magic-numbers": ["error", { ignore: [0, 1], ignoreDefaultValues: true }],
+    },
+  },
   // Must stay last: turns off stylistic rules that would fight Prettier.
   prettier,
   globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),

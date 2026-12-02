@@ -88,15 +88,16 @@ export const RuleSchema = z
     const fail = (message: string, path: string) =>
       ctx.addIssue({ code: "custom", message, path: [path] });
 
-    if (rule.unit === "percent") {
+    // Percents become integer basis points and multiples become tenge via integer hundredths
+    // (see resolve.ts), so both may have at most 2 decimals.
+    if (rule.unit === "percent" || rule.unit === "mrp_multiple" || rule.unit === "mzp_multiple") {
       const scaled = rule.value * 100;
       if (Math.abs(scaled - Math.round(scaled)) > 1e-9) {
-        fail(
-          "percent values may have at most 2 decimals (rates become integer basis points)",
-          "value",
-        );
+        fail(`${rule.unit} values may have at most 2 decimals (exact integer math)`, "value");
       }
-      if (rule.value > 100) fail("percent value cannot exceed 100", "value");
+    }
+    if (rule.unit === "percent" && rule.value > 100) {
+      fail("percent value cannot exceed 100", "value");
     }
     if (rule.unit === "tenge" && !Number.isInteger(rule.value)) {
       fail("tenge values must be whole numbers", "value");

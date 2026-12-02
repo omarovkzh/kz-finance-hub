@@ -1,0 +1,34 @@
+/**
+ * Public API of the calculation engine. UI and modules import from "@/engine" only, never from
+ * its internal files. Pure TypeScript: no React, Next.js, profile or i18n imports here.
+ */
+export {
+  MAX_AMOUNT,
+  parseAmount,
+  type ParseAmountFailure,
+  type ParseAmountResult,
+} from "./parse/parseAmount";
+export { type Tenge } from "./money";
+export {
+  getRule,
+  getRuleSet,
+  listRuleSets,
+  RULE_IDS,
+  type Assumption,
+  type Confidence,
+  type Rule,
+  type RuleId,
+  type RuleSet,
+  type Source,
+  type Unit,
+} from "./rules";
+export { buildPayrollParams, type PayrollParams } from "./payroll/params";
+export {
+  oosmsBase,
+  opvBase,
+  opvrBase,
+  socialTaxBase,
+  soBase,
+  vosmsBase,
+  type SocialTaxBaseOptions,
+} from "./payroll/bases";

@@ -59,6 +59,13 @@ describe("RuleSchema", () => {
     expect(RuleSchema.safeParse({ ...validRule, value: 1.25 }).success).toBe(true);
   });
 
+  it.each([
+    ["МРП multiple with 3 decimals", { unit: "mrp_multiple", value: 0.123 }],
+    ["МЗП multiple with 3 decimals", { unit: "mzp_multiple", value: 1.405 }],
+  ])("rejects %s (resolve.ts needs exact hundredths)", (_name, patch) => {
+    expect(rejects({ ...validRule, ...patch })).toBe(true);
+  });
+
   it("accepts a non-verified rule that has a note", () => {
     const rule = { ...validRule, confidence: "needs_accountant", note: "Wording is ambiguous." };
     expect(RuleSchema.safeParse(rule).success).toBe(true);
