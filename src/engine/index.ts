@@ -35,6 +35,7 @@ export {
 export { calculateEmployeeMonth } from "./payroll/employee";
 export { calculateEmployerMonth } from "./payroll/employer";
 export { calculateMonth } from "./payroll/month";
+export { calculateFromNet, type NetToGrossResult } from "./payroll/netToGross";
 export {
   DEFAULT_MONTH_CONTEXT,
   type EmployeeLine,
