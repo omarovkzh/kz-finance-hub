@@ -152,32 +152,39 @@ describe("calculateMonth: invariants over many salaries", () => {
   ];
 
   it("cash-flow identity: employer cost = net + every charge paid to the state", () => {
+    // Plain comparisons inside the loop, one assertion at the end: calling expect() hundreds of
+    // thousands of times is slow enough to hit the test timeout on a slower CI machine.
+    const violations: string[] = [];
     for (const [from, to] of windows) {
       for (const gross of range(from, to)) {
         const { employee: e, employer: r, net, employerTotalCost } = calculateMonth(gross, p);
         const charges = e.opv + e.vosms + e.ipn + r.opvr + r.so + r.oosms + r.socialTax;
-        expect(employerTotalCost).toBe(net + charges);
-        expect(employerTotalCost).toBe(gross + r.opvr + r.so + r.oosms + r.socialTax);
+        if (employerTotalCost !== net + charges)
+          violations.push(`gross ${gross}: cost != net + charges`);
+        if (employerTotalCost !== gross + r.opvr + r.so + r.oosms + r.socialTax) {
+          violations.push(`gross ${gross}: cost != gross + employer charges`);
+        }
       }
     }
+    expect(violations.slice(0, 5)).toEqual([]);
   });
 
   it("every charge stays within bounds worked out by hand from the floors and caps", () => {
     // Floors: ОПВР 85 000 x 3.5% = 2 975, СО 85 000 x 5% = 4 250, social tax 60 550 x 6% = 3 633.
     // Caps: ОПВР 4 250 000 x 3.5% = 148 750, СО 595 000 x 5% = 29 750, ООСМС 3 400 000 x 3% = 102 000.
+    const violations: string[] = [];
     for (const [from, to] of windows) {
       for (const gross of range(from, to)) {
         const r = calculateMonth(gross, p).employer;
-        if (gross > 0) {
-          expect(r.opvr).toBeGreaterThanOrEqual(2_975);
-          expect(r.so).toBeGreaterThanOrEqual(4_250);
-          expect(r.socialTax).toBeGreaterThanOrEqual(3_633);
+        if (gross > 0 && (r.opvr < 2_975 || r.so < 4_250 || r.socialTax < 3_633)) {
+          violations.push(`gross ${gross}: below a floor (${r.opvr}, ${r.so}, ${r.socialTax})`);
         }
-        expect(r.opvr).toBeLessThanOrEqual(148_750);
-        expect(r.so).toBeLessThanOrEqual(29_750);
-        expect(r.oosms).toBeLessThanOrEqual(102_000);
+        if (r.opvr > 148_750 || r.so > 29_750 || r.oosms > 102_000) {
+          violations.push(`gross ${gross}: above a cap (${r.opvr}, ${r.so}, ${r.oosms})`);
+        }
       }
     }
+    expect(violations.slice(0, 5)).toEqual([]);
   });
 
   it("employer cost is never below gross", () => {

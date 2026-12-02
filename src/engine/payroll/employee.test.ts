@@ -240,13 +240,20 @@ describe("calculateEmployeeMonth: invariants over many salaries", () => {
   ];
 
   it("always balances: gross = ОПВ + ВОСМС + ИПН + net, and nothing is negative", () => {
+    // Plain comparisons in the loop, a single assertion at the end (expect() in a loop of
+    // hundreds of thousands of iterations is slow enough to hit the timeout on slow CI machines).
+    const violations: string[] = [];
     for (const [from, to] of windows) {
       for (const gross of range(from, to)) {
         const r = calculateEmployeeMonth(gross, p);
-        expect(r.opv + r.vosms + r.ipn + r.net).toBe(gross);
-        expect(Math.min(r.opv, r.vosms, r.ipn, r.net, r.taxableIncome)).toBeGreaterThanOrEqual(0);
+        if (r.opv + r.vosms + r.ipn + r.net !== gross)
+          violations.push(`gross ${gross}: unbalanced`);
+        if (Math.min(r.opv, r.vosms, r.ipn, r.net, r.taxableIncome) < 0) {
+          violations.push(`gross ${gross}: negative amount`);
+        }
       }
     }
+    expect(violations.slice(0, 5)).toEqual([]);
   });
 
   it("net pay can fall by at most 1 tenge when gross rises by 1 (rounding artefact)", () => {
