@@ -32,3 +32,10 @@ export {
   vosmsBase,
   type SocialTaxBaseOptions,
 } from "./payroll/bases";
+export { calculateEmployeeMonth } from "./payroll/employee";
+export {
+  DEFAULT_MONTH_CONTEXT,
+  type EmployeeLine,
+  type EmployeeMonthResult,
+  type MonthContext,
+} from "./payroll/types";
