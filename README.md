@@ -114,4 +114,4 @@ Use the "Report an error or suggest an idea" link in the site footer. It carries
 
 ## License
 
-No license has been chosen yet, so all rights are reserved by default. Add a `LICENSE` file when that is decided.
+[MIT](LICENSE). The calculations are estimates and come with no warranty (see the disclaimer above).
