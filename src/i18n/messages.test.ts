@@ -49,10 +49,15 @@ describe("message files", () => {
   });
 
   it("does not leave Kazakh text identical to Russian except for the brand name", () => {
-    // Catches a copy-paste of the Russian string into the Kazakh file. Brand names are allowed.
-    const allowedSame = new Set(["Metadata.siteName", "Home.title"]);
+    // Catches a copy-paste of the Russian string into the Kazakh file. Allowed to match: brand
+    // names, a loanword ("Фрилансер"), and city names that are spelled the same in both languages.
+    const allowedSame = new Set([
+      "Metadata.siteName",
+      "Home.title",
+      "Profile.fields.employment.options.freelancer",
+    ]);
     for (const [key, ruMessage] of Object.entries(messagesByLocale.ru)) {
-      if (allowedSame.has(key)) continue;
+      if (allowedSame.has(key) || key.startsWith("Profile.cities.")) continue;
       expect(messagesByLocale.kk[key], key).not.toBe(ruMessage);
     }
   });

@@ -7,11 +7,18 @@ export function SiteHeader() {
   const t = useTranslations("Layout");
   return (
     <header className="border-b border-current/15">
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3">
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
         <Link href="/" aria-label={t("homeLink")} className="text-lg font-semibold">
           {SITE_NAME}
         </Link>
-        <LangSwitcher label={t("languageSwitcher")} />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <nav aria-label={t("mainNavigation")}>
+            <Link href="/profile" className="underline">
+              {t("profileLink")}
+            </Link>
+          </nav>
+          <LangSwitcher label={t("languageSwitcher")} />
+        </div>
       </div>
     </header>
   );
