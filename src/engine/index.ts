@@ -33,9 +33,14 @@ export {
   type SocialTaxBaseOptions,
 } from "./payroll/bases";
 export { calculateEmployeeMonth } from "./payroll/employee";
+export { calculateEmployerMonth } from "./payroll/employer";
+export { calculateMonth } from "./payroll/month";
 export {
   DEFAULT_MONTH_CONTEXT,
   type EmployeeLine,
   type EmployeeMonthResult,
+  type EmployerLine,
+  type EmployerMonthResult,
   type MonthContext,
+  type MonthResult,
 } from "./payroll/types";
