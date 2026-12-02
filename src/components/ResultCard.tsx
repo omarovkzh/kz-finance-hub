@@ -19,8 +19,8 @@ export interface ResultRow {
   prefix?: "+" | "−";
   /** Fine print under the label, e.g. "calculated on 450 000". */
   note?: string;
-  /** Link to the official text (open in a new tab). */
-  source?: { href: string; label: string };
+  /** Links to the official texts (open in a new tab). One line can rest on several articles. */
+  sources?: readonly { href: string; label: string }[];
   /** A flag such as "confirm with an accountant". */
   badge?: { label: string; tone?: BadgeTone };
 }
@@ -78,22 +78,23 @@ export function ResultCard({
               <th scope="row" className="py-3 pr-3 pl-5 text-left font-normal sm:pl-6">
                 <span className="font-medium">{row.label}</span>
                 {(row.note !== undefined ||
-                  row.source !== undefined ||
+                  (row.sources?.length ?? 0) > 0 ||
                   row.badge !== undefined) && (
                   <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                     {row.note !== undefined && <span className="text-muted">{row.note}</span>}
-                    {row.source !== undefined && (
+                    {row.sources?.map((source) => (
                       <a
-                        href={row.source.href}
+                        key={source.href}
+                        href={source.href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="link"
                       >
-                        {row.source.label}
+                        {source.label}
                         <span aria-hidden="true"> ↗</span>
                         <span className="sr-only"> ({externalLinkHint})</span>
                       </a>
-                    )}
+                    ))}
                     {row.badge !== undefined && (
                       <Badge tone={row.badge.tone ?? "neutral"}>{row.badge.label}</Badge>
                     )}

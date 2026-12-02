@@ -20,23 +20,33 @@ const OSMS_LAW =
 const BUDGET_LAW =
   "Закон РК от 08.12.2025 № 239-VIII «О республиканском бюджете на 2026–2028 годы»";
 
+// The anchor on adilet.zan.kz is the article number (#z363), so one number feeds both the
+// deep link and `articleNumber`; a test checks they agree.
 const taxCode = (article: string, anchor: number): Source => ({
+  act: "taxCode",
   title: TAX_CODE,
+  articleNumber: String(anchor),
   article,
   url: `https://adilet.zan.kz/rus/docs/K2500000214#z${anchor}`,
 });
 const socialCode = (article: string, anchor: number): Source => ({
+  act: "socialCode",
   title: SOCIAL_CODE,
+  articleNumber: String(anchor),
   article,
   url: `https://adilet.zan.kz/rus/docs/K2300000224#z${anchor}`,
 });
 const osmsLaw = (article: string, anchor: number): Source => ({
+  act: "osmsLaw",
   title: OSMS_LAW,
+  articleNumber: String(anchor),
   article,
   url: `https://adilet.zan.kz/rus/docs/Z1500000405#z${anchor}`,
 });
 const budgetLaw = (article: string, anchor: number): Source => ({
+  act: "budgetLaw",
   title: BUDGET_LAW,
+  articleNumber: String(anchor),
   article,
   url: `https://adilet.zan.kz/rus/docs/Z2500000239#z${anchor}`,
 });

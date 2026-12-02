@@ -68,6 +68,12 @@ describe("kz-2026 rule data", () => {
     }
   });
 
+  it("keeps articleNumber and the deep-link anchor in agreement (one cannot drift from the other)", () => {
+    for (const rule of kz2026.rules) {
+      expect(new URL(rule.source.url).hash, rule.id).toBe(`#z${rule.source.articleNumber}`);
+    }
+  });
+
   it("flags every uncertainty explicitly", () => {
     expect(kz2026.assumptions.length).toBeGreaterThan(0);
     for (const a of kz2026.assumptions) expect(a.confidence).not.toBe("verified");

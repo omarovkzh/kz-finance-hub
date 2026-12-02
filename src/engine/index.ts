@@ -14,6 +14,7 @@ export {
   getRuleSet,
   listRuleSets,
   RULE_IDS,
+  type ActId,
   type Assumption,
   type Confidence,
   type Rule,

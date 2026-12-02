@@ -3,7 +3,7 @@ import type { RuleId } from "./ids";
 import type { Rule, RuleSet } from "./schema";
 
 export { RULE_IDS, type RuleId } from "./ids";
-export type { Assumption, Confidence, Rule, RuleSet, Source, Unit } from "./schema";
+export type { ActId, Assumption, Confidence, Rule, RuleSet, Source, Unit } from "./schema";
 
 /** Register each year's rule set here (one line per year). */
 const RULE_SETS: readonly RuleSet[] = [kz2026];

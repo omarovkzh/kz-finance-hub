@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { ACT_IDS } from "@/engine/rules/schema";
+import { listRuleSets } from "@/engine";
 import { flattenMessages, placeholdersOf } from "./flattenMessages";
 import kk from "./messages/kk.json";
 import ru from "./messages/ru.json";
@@ -52,5 +54,35 @@ describe("message files", () => {
   it("Kazakh messages use Kazakh-specific letters somewhere (guards against a Russian-only file)", () => {
     const all = Object.values(messagesByLocale.kk).join(" ");
     expect(all).toMatch(/[әғқңөұүһі]/i);
+  });
+});
+
+describe("messages the rules data points at", () => {
+  it("explains every assumption of every rule set, in every language", () => {
+    // The calculator looks up `Assumptions.<id>`; a missing text would show a raw key to users.
+    for (const set of listRuleSets()) {
+      for (const assumption of set.assumptions) {
+        for (const locale of routing.locales) {
+          const text = messagesByLocale[locale][`Assumptions.${assumption.id}`];
+          expect(text?.trim(), `${set.id} ${assumption.id} (${locale})`).toBeTruthy();
+        }
+      }
+    }
+  });
+
+  it("names every legal act in every language", () => {
+    for (const act of ACT_IDS) {
+      for (const locale of routing.locales) {
+        expect(
+          messagesByLocale[locale][`Sources.acts.${act}`]?.trim(),
+          `${act} (${locale})`,
+        ).toBeTruthy();
+      }
+    }
+  });
+
+  it("has a Kazakh article label that places the number before the word (Kazakh word order)", () => {
+    expect(messagesByLocale.kk["Sources.articleLabel"]).toMatch(/\{article\}-бап/);
+    expect(messagesByLocale.ru["Sources.articleLabel"]).toMatch(/ст\. \{article\}/);
   });
 });

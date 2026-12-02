@@ -40,10 +40,21 @@ const dottedId = z
   .string()
   .regex(/^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/, "id must be dotted camelCase, e.g. opv.rate");
 
+/**
+ * The legal acts the rules cite. The UI shows a short, localized name per act (message keys
+ * `Sources.acts.<id>`), so a Kazakh visitor sees "Салық кодексі", not a Russian title.
+ */
+export const ACT_IDS = ["taxCode", "socialCode", "osmsLaw", "budgetLaw"] as const;
+export type ActId = (typeof ACT_IDS)[number];
+
 export const SourceSchema = z.object({
-  /** Name of the legal act, e.g. "Налоговый кодекс РК от 18.07.2025 № 214-VIII". */
+  /** Which act this is (for short localized names in the UI). */
+  act: z.enum(ACT_IDS),
+  /** Full official name, e.g. "Налоговый кодекс РК от 18.07.2025 № 214-VIII". Sources page. */
   title: z.string().min(1),
-  /** Article reference, e.g. "ст. 363 п. 1 пп. 1)". */
+  /** Article number only, e.g. "363" or "27-1"; the UI adds the localized word for "article". */
+  articleNumber: z.string().regex(/^\d+(-\d+)?$/, "article number like 363 or 27-1"),
+  /** Full reference as written in the act, e.g. "ст. 363 п. 1 пп. 1)". Sources page. */
   article: z.string().min(1),
   /** https link to the official text, ideally with an article anchor (#z363). */
   url: z.string().refine(
