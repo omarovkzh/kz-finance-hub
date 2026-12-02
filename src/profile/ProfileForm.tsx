@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
+import { Button } from "@/components/Button";
 import { describedBy, Field, inputClassName } from "@/components/Field";
 import {
   DEFAULT_FORM_VALUES,
@@ -125,7 +126,7 @@ function ProfileFormBody({ state }: { state: Exclude<ProfileState, { status: "lo
   return (
     <div className="flex flex-col gap-6">
       {noticeKey !== null && (
-        <p role="note" className="rounded border border-current/30 p-3">
+        <p role="note" className="bg-warning-bg text-warning-foreground rounded-md p-3">
           {t(`notices.${noticeKey}`)}
         </p>
       )}
@@ -181,9 +182,10 @@ function ProfileFormBody({ state }: { state: Exclude<ProfileState, { status: "lo
         <fieldset className="flex flex-col gap-2">
           <legend className="font-medium">{t("fields.basis.label")}</legend>
           {INCOME_BASES.map((basis) => (
-            <label key={basis} className="flex items-center gap-2">
+            <label key={basis} className="flex min-h-11 items-center gap-3">
               <input
                 type="radio"
+                className="accent-accent h-5 w-5"
                 name="incomeBasis"
                 value={basis}
                 checked={values.incomeBasis === basis}
@@ -264,30 +266,25 @@ function ProfileFormBody({ state }: { state: Exclude<ProfileState, { status: "lo
 
         {values.employment === "employee" && (
           <div className="flex flex-col gap-1">
-            <label className="flex items-start gap-2 font-medium">
+            <label className="flex items-start gap-3 font-medium">
               <input
                 id="baseDeductionApplied"
                 type="checkbox"
-                className="mt-1"
+                className="accent-accent mt-0.5 h-5 w-5 shrink-0"
                 checked={values.baseDeductionApplied}
                 onChange={(e) => set("baseDeductionApplied", e.target.checked)}
                 aria-describedby="baseDeductionApplied-hint"
               />
               {t("fields.baseDeduction.label")}
             </label>
-            <p id="baseDeductionApplied-hint" className="text-sm opacity-70">
+            <p id="baseDeductionApplied-hint" className="text-muted text-sm">
               {t("fields.baseDeduction.hint")}
             </p>
           </div>
         )}
 
         <div>
-          <button
-            type="submit"
-            className="bg-foreground text-background rounded px-5 py-2 font-medium"
-          >
-            {t("actions.save")}
-          </button>
+          <Button type="submit">{t("actions.save")}</Button>
         </div>
       </form>
 
@@ -296,11 +293,11 @@ function ProfileFormBody({ state }: { state: Exclude<ProfileState, { status: "lo
         {status !== null && t(`status.${status}`)}
       </p>
 
-      <p className="text-sm opacity-80">{t("privacyNote")}</p>
+      <p className="text-muted text-sm">{t("privacyNote")}</p>
 
       <section
         aria-labelledby="clear-heading"
-        className="flex flex-col gap-3 border-t border-current/15 pt-4"
+        className="border-border flex flex-col gap-3 border-t pt-4"
       >
         <h2 id="clear-heading" className="sr-only">
           {t("actions.clear")}
@@ -309,31 +306,19 @@ function ProfileFormBody({ state }: { state: Exclude<ProfileState, { status: "lo
           <div role="group" aria-label={t("actions.clear")} className="flex flex-col gap-3">
             <p>{t("actions.clearConfirm")}</p>
             <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={onConfirmClear}
-                className="rounded border border-red-600 px-4 py-2 font-medium text-red-600 dark:border-red-400 dark:text-red-400"
-              >
+              <Button variant="danger" onClick={onConfirmClear}>
                 {t("actions.clearYes")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmingClear(false)}
-                className="rounded border border-current/30 px-4 py-2"
-              >
+              </Button>
+              <Button variant="secondary" onClick={() => setConfirmingClear(false)}>
                 {t("actions.clearCancel")}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <div>
-            <button
-              type="button"
-              onClick={() => setConfirmingClear(true)}
-              className="rounded border border-current/30 px-4 py-2"
-            >
+            <Button variant="secondary" onClick={() => setConfirmingClear(true)}>
               {t("actions.clear")}
-            </button>
+            </Button>
           </div>
         )}
       </section>

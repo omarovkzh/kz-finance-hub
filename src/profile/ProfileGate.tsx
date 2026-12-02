@@ -2,6 +2,8 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { createContext, useContext, type ReactNode } from "react";
+import { buttonClassName } from "@/components/Button";
+import { EmptyState } from "@/components/EmptyState";
 import { Link } from "@/i18n/navigation";
 import { isEmploymentSupported, missingFields, type ProfileFieldPath } from "./fields";
 import type { EmploymentType, FinancialProfile } from "./schema";
@@ -40,12 +42,15 @@ const FIELD_NAME_KEYS = {
 function GateMessage({ children }: { children: ReactNode }) {
   const t = useTranslations("Tool.gate");
   return (
-    <section className="flex flex-col items-start gap-4 rounded border border-current/30 p-4">
-      <p>{children}</p>
-      <Link href="/profile" className="bg-foreground text-background rounded px-4 py-2 font-medium">
-        {t("goToProfile")}
-      </Link>
-    </section>
+    <EmptyState
+      action={
+        <Link href="/profile" className={buttonClassName("primary")}>
+          {t("goToProfile")}
+        </Link>
+      }
+    >
+      {children}
+    </EmptyState>
   );
 }
 

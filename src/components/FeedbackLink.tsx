@@ -28,7 +28,7 @@ export async function FeedbackLink({ tool, rulesYear }: { tool?: string; rulesYe
   });
 
   return (
-    <a href={href} className="underline">
+    <a href={href} className="link">
       {t("link")}
     </a>
   );

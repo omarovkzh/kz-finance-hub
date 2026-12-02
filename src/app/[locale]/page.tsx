@@ -8,8 +8,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
-      <p className="text-lg opacity-80">{t("lead")}</p>
+      <h1 className="text-title">{t("title")}</h1>
+      <p className="text-lead">{t("lead")}</p>
     </section>
   );
 }

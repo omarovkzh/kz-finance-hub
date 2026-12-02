@@ -8,7 +8,7 @@ export function SiteHeader() {
   const t = useTranslations("Layout");
   const tModules = useTranslations("Modules");
   return (
-    <header className="border-b border-current/15">
+    <header className="border-border border-b">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
         <Link href="/" aria-label={t("homeLink")} className="text-lg font-semibold">
           {SITE_NAME}
@@ -19,13 +19,13 @@ export function SiteHeader() {
               {/* One link per registered tool: a new module shows up here by itself. */}
               {listModules().map((tool) => (
                 <li key={tool.id}>
-                  <Link href={`/tools/${tool.id}`} className="underline">
+                  <Link href={`/tools/${tool.id}`} className="link-subtle">
                     {tModules(`${tool.id}.title`)}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="/profile" className="underline">
+                <Link href="/profile" className="link-subtle">
                   {t("profileLink")}
                 </Link>
               </li>

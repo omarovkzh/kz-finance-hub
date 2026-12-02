@@ -36,7 +36,7 @@ export function LangSwitcher({ label }: { label: string }) {
                 locale={locale}
                 lang={locale}
                 hrefLang={locale}
-                className="underline"
+                className="link-subtle"
               >
                 {ENDONYMS[locale]}
               </Link>

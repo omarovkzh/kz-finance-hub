@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { Inter } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SkipLink } from "@/components/SkipLink";
 import { resolveLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
+
+// Inter, self-hosted by next/font (downloaded at build time; visitors' browsers never contact
+// Google). "cyrillic-ext" is required: it holds the Kazakh letters ә ғ қ ң ө ұ ү һ. Without it
+// those letters would silently fall back to another font. Numbers use tabular figures where
+// alignment matters (`tabular-nums`).
+const inter = Inter({
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 // This is the root layout: it lives under the [locale] segment so <html lang> is correct for
 // every page. (Next.js allows a root layout under a dynamic segment.)
@@ -29,7 +40,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const locale = await resolveLocale(params);
 
   return (
-    <html lang={locale} className="h-full antialiased">
+    <html lang={locale} className={`${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <NextIntlClientProvider>
           <SkipLink />

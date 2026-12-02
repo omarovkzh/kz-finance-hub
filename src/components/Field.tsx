@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
  */
 
 export const inputClassName =
-  "w-full rounded border border-current/30 bg-transparent px-3 py-2 aria-[invalid=true]:border-red-600";
+  "min-h-11 w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-base text-foreground aria-[invalid=true]:border-error aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-error";
 
 export function hintId(id: string) {
   return `${id}-hint`;
@@ -45,12 +45,12 @@ export function Field({
       </label>
       {children}
       {hint !== undefined && (
-        <p id={hintId(id)} className="text-sm opacity-70">
+        <p id={hintId(id)} className="text-muted text-sm">
           {hint}
         </p>
       )}
       {error !== undefined && (
-        <p id={errorId(id)} className="text-sm font-medium text-red-600 dark:text-red-400">
+        <p id={errorId(id)} className="text-error text-sm font-medium">
           {error}
         </p>
       )}

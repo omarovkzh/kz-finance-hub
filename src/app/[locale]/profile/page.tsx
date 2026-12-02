@@ -18,8 +18,8 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/profi
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-lg opacity-80">{t("lead")}</p>
+        <h1 className="text-title">{t("title")}</h1>
+        <p className="text-lead">{t("lead")}</p>
       </header>
       <ProfileForm />
     </div>

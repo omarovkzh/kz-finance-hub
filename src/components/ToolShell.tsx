@@ -25,17 +25,17 @@ export async function ToolShell({
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-        <p className="text-lg opacity-80">{description}</p>
+        <h1 className="text-title">{title}</h1>
+        <p className="text-lead">{description}</p>
       </header>
 
       {children}
 
       <aside
         aria-label={t("disclaimerLabel")}
-        className="flex flex-col gap-2 border-t border-current/15 pt-4 text-sm"
+        className="border-border flex flex-col gap-2 border-t pt-4 text-sm"
       >
-        <p className="opacity-80">{t("disclaimer")}</p>
+        <p className="text-muted">{t("disclaimer")}</p>
         <p>
           {t("feedbackPrompt")} <FeedbackLink tool={toolId} rulesYear={rulesYear} />
         </p>
