@@ -16,6 +16,9 @@ export function SiteFooter() {
           <Link href="/sources" className="link">
             {t("sourcesLink")}
           </Link>
+          <Link href="/privacy" className="link">
+            {t("privacyLink")}
+          </Link>
           <FeedbackLink />
         </nav>
       </Container>

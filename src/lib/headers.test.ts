@@ -55,9 +55,9 @@ describe("responseHeaders", () => {
 });
 
 describe("INDEXING_ALLOWED (the launch switch)", () => {
-  // Flip this deliberately in step 17 (SEO) together with robots.txt and the sitemap, after the
-  // privacy notice (step 18) exists. If you change it, update this test in the same commit.
-  it("is off until the SEO and privacy-notice steps are done", () => {
-    expect(INDEXING_ALLOWED).toBe(false);
+  // Flipped on in step 18, after the privacy notice page and analytics were in place.
+  // If you change it, update this test in the same commit.
+  it("is on: the privacy notice exists, so search engines may index the site", () => {
+    expect(INDEXING_ALLOWED).toBe(true);
   });
 });

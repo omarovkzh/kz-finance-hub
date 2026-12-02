@@ -26,11 +26,10 @@ export const SECURITY_HEADERS: readonly HeaderEntry[] = [
 ];
 
 /**
- * LAUNCH SWITCH. While false, every response carries `X-Robots-Tag: noindex`, so search engines
- * do not index the site. Turn it on in step 17 (SEO) together with robots.txt and the sitemap,
- * and only after the privacy notice page (step 18) exists.
+ * LAUNCH SWITCH. While false, every response carries `X-Robots-Tag: noindex` and robots.txt
+ * disallows everything. Turned on in step 18, once the privacy notice page existed.
  */
-export const INDEXING_ALLOWED = false;
+export const INDEXING_ALLOWED = true;
 
 export function responseHeaders(indexingAllowed: boolean = INDEXING_ALLOWED): HeaderEntry[] {
   return indexingAllowed

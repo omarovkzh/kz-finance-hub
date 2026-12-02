@@ -8,7 +8,7 @@ import { MODULES } from "@/modules/registry";
  * Tool pages come from the registry, so a new module is listed without editing this file.
  * The profile form is left out on purpose: it has nothing to read and is marked noindex.
  */
-const PUBLIC_PATHS = ["/", "/sources", ...MODULES.map((tool) => `/tools/${tool.id}`)];
+const PUBLIC_PATHS = ["/", "/sources", "/privacy", ...MODULES.map((tool) => `/tools/${tool.id}`)];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PUBLIC_PATHS.flatMap((path) =>
