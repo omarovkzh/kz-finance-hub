@@ -43,4 +43,9 @@ export interface ToolModule<
    * (profile/ProfileGate), which is only ever called after the gate has checked the requirements.
    */
   readonly Component: ComponentType;
+  /**
+   * Optional plain-text explanation ("how it is calculated"). A server component without props,
+   * shown on the tool page outside the profile gate, so it is always in the page's HTML.
+   */
+  readonly About?: ComponentType;
 }

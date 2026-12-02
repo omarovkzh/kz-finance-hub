@@ -13,6 +13,7 @@ import {
   type RuleSet,
 } from "@/engine";
 import { resolveLocale } from "@/i18n/locale";
+import { pageAlternates } from "@/lib/seo";
 import { formatIsoDate } from "@/lib/formatDate";
 import { describeRuleValue, groupRules } from "@/lib/ruleView";
 
@@ -21,7 +22,11 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/sources">): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "Sources.page" });
-  return { title: t("title") };
+  return {
+    title: t("title"),
+    description: t("lead"),
+    alternates: pageAlternates(locale, "/sources"),
+  };
 }
 
 /** "Проверено по закону" is the quiet default; anything else is a notice. */

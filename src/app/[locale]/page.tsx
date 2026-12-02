@@ -1,12 +1,28 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/Container";
 import { HomeHero } from "@/components/HomeHero";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { pageAlternates } from "@/lib/seo";
 import { listModules } from "@/modules/registry";
 
 const UPCOMING = ["mortgage", "savings", "cities", "ip"] as const;
 const FACTS = ["law", "private", "language"] as const;
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const locale = await resolveLocale(params);
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  return {
+    description: t("description"),
+    alternates: pageAlternates(locale, "/"),
+    openGraph: {
+      title: t("siteName"),
+      description: t("description"),
+      url: pageAlternates(locale, "/").canonical,
+    },
+  };
+}
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   await resolveLocale(params);

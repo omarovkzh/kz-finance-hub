@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SkipLink } from "@/components/SkipLink";
 import { resolveLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
+import { SITE_URL } from "@/lib/seo";
 import "../globals.css";
 
 // Onest (text) and Unbounded (headings and money), self-hosted by next/font: downloaded at build
@@ -37,8 +38,14 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Metadata" });
   return {
+    metadataBase: new URL(SITE_URL),
     title: { default: t("siteName"), template: `%s | ${t("siteName")}` },
     description: t("description"),
+    openGraph: {
+      type: "website",
+      siteName: t("siteName"),
+      locale: locale === "kk" ? "kk_KZ" : "ru_KZ",
+    },
   };
 }
 

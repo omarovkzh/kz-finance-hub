@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ToolShell } from "@/components/ToolShell";
 import { resolveLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
+import { pageAlternates } from "@/lib/seo";
 import { getModule, MODULES } from "@/modules/registry";
 import { ProfileGate } from "@/profile/ProfileGate";
 
@@ -23,7 +24,17 @@ export async function generateMetadata({
   const tool = getModule((await params).toolId);
   if (tool === undefined) notFound();
   const t = await getTranslations({ locale, namespace: `Modules.${tool.id}` });
-  return { title: t("title"), description: t("description") };
+  const path = `/tools/${tool.id}`;
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: pageAlternates(locale, path),
+    openGraph: {
+      title: t("title"),
+      description: t("description"),
+      url: pageAlternates(locale, path).canonical,
+    },
+  };
 }
 
 export default async function ToolPage({ params }: PageProps<"/[locale]/tools/[toolId]">) {
@@ -39,6 +50,7 @@ export default async function ToolPage({ params }: PageProps<"/[locale]/tools/[t
       title={t("title")}
       description={t("description")}
       rulesYear={tool.rulesYear}
+      about={tool.About === undefined ? undefined : <tool.About />}
     >
       <ProfileGate
         requiredFields={tool.requiredProfileFields}

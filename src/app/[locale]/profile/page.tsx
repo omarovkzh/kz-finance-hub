@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/Container";
 import { resolveLocale } from "@/i18n/locale";
+import { pageAlternates } from "@/lib/seo";
 import { ProfileForm } from "@/profile/ProfileForm";
 
 export async function generateMetadata({
@@ -9,7 +10,12 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/profile">): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "Profile" });
-  return { title: t("title") };
+  // A personal form with nothing to read: keep it out of search results.
+  return {
+    title: t("title"),
+    robots: { index: false },
+    alternates: pageAlternates(locale, "/profile"),
+  };
 }
 
 export default async function ProfilePage({ params }: PageProps<"/[locale]/profile">) {

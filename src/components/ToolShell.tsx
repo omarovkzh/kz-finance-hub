@@ -13,12 +13,14 @@ export async function ToolShell({
   title,
   description,
   rulesYear,
+  about,
   children,
 }: {
   toolId: string;
   title: string;
   description: string;
   rulesYear?: number | undefined;
+  about?: ReactNode;
   children: ReactNode;
 }) {
   const t = await getTranslations("Tool");
@@ -32,6 +34,8 @@ export async function ToolShell({
         </header>
 
         {children}
+
+        {about}
 
         <aside
           aria-label={t("disclaimerLabel")}

@@ -1,4 +1,5 @@
 import type { ToolModule } from "../types";
+import { HowCalculated } from "./HowCalculated";
 import { SALARY_RULES_YEAR } from "./constants";
 import kk from "./messages/kk.json";
 import ru from "./messages/ru.json";
@@ -12,4 +13,5 @@ export const salary: ToolModule<"salary", typeof ru> = {
   rulesYear: SALARY_RULES_YEAR,
   messages: { ru, kk },
   Component: SalaryCalculator,
+  About: HowCalculated,
 };
