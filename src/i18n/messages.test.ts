@@ -1,24 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { flattenMessages, placeholdersOf } from "./flattenMessages";
 import kk from "./messages/kk.json";
 import ru from "./messages/ru.json";
 import { routing } from "./routing";
 
-type Tree = { [key: string]: string | Tree };
-
-/** "Layout.skipToContent" style paths for every string in a nested messages object. */
-function flatten(tree: Tree, prefix = ""): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const [key, value] of Object.entries(tree)) {
-    const path = prefix === "" ? key : `${prefix}.${key}`;
-    if (typeof value === "string") result[path] = value;
-    else Object.assign(result, flatten(value, path));
-  }
-  return result;
-}
-
-/** ICU placeholders such as {rate} used inside a message, sorted. */
-const placeholders = (message: string) =>
-  [...message.matchAll(/\{(\w+)[,}]/g)].map((m) => m[1] ?? "").sort();
+const flatten = flattenMessages;
+const placeholders = placeholdersOf;
 
 const messagesByLocale = { ru: flatten(ru), kk: flatten(kk) } as const;
 

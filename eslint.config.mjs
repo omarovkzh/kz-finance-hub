@@ -54,6 +54,26 @@ const eslintConfig = defineConfig([
       "no-magic-numbers": ["error", { ignore: [0, 1], ignoreDefaultValues: true }],
     },
   },
+  // Tool modules are independent: a module may not import the registry, another module or app
+  // routes. Inside its own folder it uses relative imports. (modules/architecture.test.ts also
+  // resolves every import to a real path, which catches relative imports into other modules.)
+  {
+    files: ["src/modules/*/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/modules/**", "@/app/**"],
+              message:
+                "Modules are independent: no registry, no other modules, no app routes. Use relative imports inside the module and ../types for the contract.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Must stay last: turns off stylistic rules that would fight Prettier.
   prettier,
   globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
