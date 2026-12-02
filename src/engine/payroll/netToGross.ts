@@ -29,6 +29,9 @@ import type { MonthContext, MonthResult } from "./types";
  */
 const SCAN_WINDOW = 16;
 
+/** The midpoint is low + (high - low) / HALVES. (Not `>> 1`: amounts exceed 32 bits.) */
+const HALVES = 2;
+
 export type NetToGrossResult =
   | { readonly ok: true; readonly gross: Tenge; readonly result: MonthResult }
   | { readonly ok: false; readonly reason: "net_too_large" };
@@ -51,7 +54,7 @@ export function calculateFromNet(
     let low = 0;
     let high = MAX_AMOUNT;
     while (high - low > 1) {
-      const middle = low + Math.floor((high - low) / 2);
+      const middle = low + Math.floor((high - low) / HALVES);
       if (netAt(middle) >= targetNet) high = middle;
       else low = middle;
     }
