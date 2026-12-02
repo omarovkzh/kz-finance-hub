@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
-import { describedBy, Field, inputClassName } from "@/components/Field";
+import { amountInputClassName, describedBy, Field, inputClassName } from "@/components/Field";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import {
   DEFAULT_FORM_VALUES,
   profileToFormValues,
@@ -12,7 +13,7 @@ import {
   type FieldName,
   type FormValues,
 } from "./formModel";
-import { CITIES, EMPLOYMENT_TYPES, INCOME_BASES } from "./schema";
+import { CITIES, EMPLOYMENT_TYPES, INCOME_BASES, type IncomeBasis } from "./schema";
 import {
   clearDataInBrowser,
   saveProfileInBrowser,
@@ -168,7 +169,7 @@ function ProfileFormBody({ state }: { state: Exclude<ProfileState, { status: "lo
             type="text"
             inputMode="decimal"
             autoComplete="off"
-            className={inputClassName}
+            className={amountInputClassName}
             value={values.incomeText}
             onChange={(e) => set("incomeText", e.target.value)}
             aria-invalid={errors.income !== undefined}
@@ -178,23 +179,16 @@ function ProfileFormBody({ state }: { state: Exclude<ProfileState, { status: "lo
             })}
           />
         </Field>
-
-        <fieldset className="flex flex-col gap-2">
-          <legend className="font-medium">{t("fields.basis.label")}</legend>
-          {INCOME_BASES.map((basis) => (
-            <label key={basis} className="flex min-h-11 items-center gap-3">
-              <input
-                type="radio"
-                className="accent-accent h-5 w-5"
-                name="incomeBasis"
-                value={basis}
-                checked={values.incomeBasis === basis}
-                onChange={() => set("incomeBasis", basis)}
-              />
-              {t(`fields.basis.options.${basis}`)}
-            </label>
-          ))}
-        </fieldset>
+        <SegmentedControl<IncomeBasis>
+          name="incomeBasis"
+          legend={t("fields.basis.label")}
+          value={values.incomeBasis}
+          onChange={(basis) => set("incomeBasis", basis)}
+          options={INCOME_BASES.map((basis) => ({
+            value: basis,
+            label: t(`fields.basis.options.${basis}`),
+          }))}
+        />
 
         <Field id="city" label={t("fields.city.label")} error={errorText("city")}>
           <select

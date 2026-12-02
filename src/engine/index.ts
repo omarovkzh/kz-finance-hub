@@ -12,6 +12,7 @@ export { type Tenge } from "./money";
 export {
   getRule,
   getRuleSet,
+  latestVerification,
   listRuleSets,
   RULE_IDS,
   type ActId,

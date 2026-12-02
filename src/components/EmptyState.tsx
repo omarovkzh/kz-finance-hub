@@ -14,7 +14,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <section className="border-border bg-surface flex flex-col items-start gap-4 rounded-lg border p-6">
+    <section className="border-border-strong bg-surface flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed p-6">
       {title !== undefined && <h2 className="text-heading">{title}</h2>}
       <div>{children}</div>
       {action}

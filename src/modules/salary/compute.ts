@@ -173,10 +173,30 @@ export function lineConfidence(
   return worst === "verified" ? null : worst;
 }
 
-/** The most recent day anyone compared a rule with its source (shown as "last verified"). */
-export function latestVerification(ruleSet: RuleSet): string {
-  return ruleSet.rules.reduce(
-    (latest, rule) => (rule.last_verified > latest ? rule.last_verified : latest),
-    "",
-  );
+/** Re-exported from the engine: the salary page shows it as "last verified". */
+export { latestVerification } from "@/engine";
+
+// ---------------------------------------------------------------------------------------------
+// The "where did my salary go" bar
+// ---------------------------------------------------------------------------------------------
+
+export type SegmentId = "net" | "pension" | "health" | "tax";
+
+export interface BarSegment {
+  readonly id: SegmentId;
+  /** Whole tenge. */
+  readonly amount: number;
+}
+
+/**
+ * The four parts a gross salary splits into, always in this order so each colour always means
+ * the same thing. The amounts add up to the gross salary, so the bar is complete.
+ */
+export function breakdownSegments(month: MonthResult): BarSegment[] {
+  return [
+    { id: "net", amount: month.net },
+    { id: "pension", amount: month.employee.opv },
+    { id: "health", amount: month.employee.vosms },
+    { id: "tax", amount: month.employee.ipn },
+  ];
 }

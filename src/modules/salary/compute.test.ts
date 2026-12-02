@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildPayrollParams, getRuleSet, MAX_AMOUNT, type RuleSet } from "@/engine";
 import {
+  breakdownSegments,
   calculateSalary,
   collectSources,
   highIncomeStatus,
@@ -195,5 +196,44 @@ describe("latestVerification", () => {
       rules: ruleSet.rules.map((r, i) => (i === 0 ? { ...r, last_verified: "2027-01-15" } : r)),
     };
     expect(latestVerification(mixed)).toBe("2027-01-15");
+  });
+});
+
+describe("breakdownSegments (the 'where did my salary go' bar)", () => {
+  const month = (gross: number) => {
+    const outcome = calculateSalary(input({ amountText: String(gross) }), params);
+    if (outcome.kind !== "ok") throw new Error("expected ok");
+    return outcome.month;
+  };
+
+  it("splits a 300 000 salary into take-home, pension, health insurance and income tax", () => {
+    // Hand-derived in the engine tests: ОПВ 30 000, ВОСМС 6 000, ИПН 13 425, net 250 575.
+    expect(breakdownSegments(month(300_000))).toEqual([
+      { id: "net", amount: 250_575 },
+      { id: "pension", amount: 30_000 },
+      { id: "health", amount: 6_000 },
+      { id: "tax", amount: 13_425 },
+    ]);
+  });
+
+  it("always adds up to the gross salary, so the bar is complete", () => {
+    for (const gross of [0, 1, 85_000, 147_443, 300_000, 4_250_000, 5_000_000]) {
+      const total = breakdownSegments(month(gross)).reduce((sum, s) => sum + s.amount, 0);
+      expect(total, `gross ${gross}`).toBe(gross);
+    }
+  });
+
+  it("keeps a fixed order (take-home first) so the colours always mean the same thing", () => {
+    expect(breakdownSegments(month(300_000)).map((s) => s.id)).toEqual([
+      "net",
+      "pension",
+      "health",
+      "tax",
+    ]);
+  });
+
+  it("shows a salary with no income tax (the deduction covers it) with a zero tax segment", () => {
+    const segments = breakdownSegments(month(100_000));
+    expect(segments.find((s) => s.id === "tax")?.amount).toBe(0);
   });
 });

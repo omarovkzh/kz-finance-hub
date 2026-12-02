@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { describedBy, Field, inputClassName } from "@/components/Field";
+import { amountInputClassName, describedBy, Field } from "@/components/Field";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import { buildPayrollParams, getRuleSet } from "@/engine";
 import { Link } from "@/i18n/navigation";
 import { formatAmount } from "@/lib/formatAmount";
@@ -11,8 +12,6 @@ import { useGatedProfile } from "@/profile/ProfileGate";
 import { calculateSalary, type SalaryDirection } from "./compute";
 import { SALARY_RULES_YEAR } from "./constants";
 import { SalaryResults } from "./SalaryResults";
-
-const DIRECTIONS: readonly SalaryDirection[] = ["gross", "net"];
 
 /**
  * The salary calculator. It starts from the shared profile (income, whether that income is gross
@@ -56,24 +55,20 @@ export function SalaryCalculator() {
   const error = outcome.kind === "invalid" ? tProfile(`errors.${outcome.reason}`) : undefined;
 
   return (
-    <div className="flex flex-col gap-6">
-      <form noValidate onSubmit={(event) => event.preventDefault()} className="flex flex-col gap-5">
-        <fieldset className="flex flex-col gap-1">
-          <legend className="font-medium">{t("form.directionLegend")}</legend>
-          {DIRECTIONS.map((option) => (
-            <label key={option} className="flex min-h-11 items-center gap-3">
-              <input
-                type="radio"
-                name="salaryDirection"
-                value={option}
-                className="accent-accent h-5 w-5"
-                checked={direction === option}
-                onChange={() => setDirection(option)}
-              />
-              {t(`form.direction.${option}`)}
-            </label>
-          ))}
-        </fieldset>
+    // Wide screens: inputs on the left, the pay slip beside them (and following the scroll), so
+    // typing a number and seeing the answer never needs scrolling. Phones: one column.
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start">
+      <form noValidate onSubmit={(event) => event.preventDefault()} className="flex flex-col gap-6">
+        <SegmentedControl<SalaryDirection>
+          name="salaryDirection"
+          legend={t("form.directionLegend")}
+          value={direction}
+          onChange={setDirection}
+          options={[
+            { value: "gross", label: t("form.direction.gross") },
+            { value: "net", label: t("form.direction.net") },
+          ]}
+        />
 
         <Field
           id="salary-amount"
@@ -86,7 +81,7 @@ export function SalaryCalculator() {
             type="text"
             inputMode="decimal"
             autoComplete="off"
-            className={inputClassName}
+            className={amountInputClassName}
             value={amountText}
             onChange={(event) => setAmountText(event.target.value)}
             aria-invalid={error !== undefined}
@@ -104,7 +99,7 @@ export function SalaryCalculator() {
         )}
 
         <div className="flex flex-col gap-1">
-          <label className="flex items-start gap-3 font-medium">
+          <label className="flex items-start gap-3 font-semibold">
             <input
               type="checkbox"
               className="accent-accent mt-0.5 h-5 w-5 shrink-0"
@@ -114,7 +109,7 @@ export function SalaryCalculator() {
             />
             {t("form.deductionLabel")}
           </label>
-          <p id="salary-deduction-hint" className="text-muted text-sm">
+          <p id="salary-deduction-hint" className="text-muted pl-8 text-sm">
             {t("form.deductionHint")}
           </p>
         </div>
@@ -127,7 +122,7 @@ export function SalaryCalculator() {
         </p>
       </form>
 
-      <section aria-label={t("results.region")}>
+      <section aria-label={t("results.region")} className="lg:sticky lg:top-6">
         {outcome.kind === "ok" ? (
           <SalaryResults
             outcome={outcome}
@@ -136,7 +131,9 @@ export function SalaryCalculator() {
             baseDeductionApplied={baseDeductionApplied}
           />
         ) : (
-          <p className="border-border bg-surface rounded-lg border p-6">{t("empty")}</p>
+          <p className="border-border-strong bg-surface rounded-2xl border-2 border-dashed p-6">
+            {t("empty")}
+          </p>
         )}
       </section>
 

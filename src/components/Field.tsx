@@ -5,12 +5,14 @@ import type { ReactNode } from "react";
  * the label is tied to the control by `htmlFor`, and the hint/error are announced with it via
  * `aria-describedby` (use `describedBy` on the control).
  *
- * Styling lives here and in `inputClassName` only, so the design pass (step 13) can restyle every
- * form in one place.
+ * Styling lives here and in the class constants below only, so every form changes in one place.
  */
 
 export const inputClassName =
-  "min-h-11 w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-base text-foreground aria-[invalid=true]:border-error aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-error";
+  "min-h-12 w-full rounded-xl border-2 border-border-strong bg-surface px-4 py-2.5 text-base text-foreground aria-[invalid=true]:border-error aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-error/30";
+
+/** For the one big amount a page asks for: set in the display face so it feels like a figure. */
+export const amountInputClassName = `${inputClassName} font-display text-xl tracking-tight tabular-nums sm:text-2xl`;
 
 export function hintId(id: string) {
   return `${id}-hint`;
@@ -39,8 +41,8 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-medium">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="font-semibold">
         {label}
       </label>
       {children}
@@ -50,7 +52,7 @@ export function Field({
         </p>
       )}
       {error !== undefined && (
-        <p id={errorId(id)} className="text-error text-sm font-medium">
+        <p id={errorId(id)} className="text-error text-sm font-semibold">
           {error}
         </p>
       )}

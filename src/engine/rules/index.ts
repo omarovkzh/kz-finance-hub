@@ -23,3 +23,11 @@ export function getRule(set: RuleSet, id: RuleId): Rule {
   if (rule === undefined) throw new Error(`Rule ${id} is missing from rule set ${set.id}`);
   return rule;
 }
+
+/** The most recent day anyone compared a rule with its source (shown as "last verified"). */
+export function latestVerification(set: RuleSet): string {
+  return set.rules.reduce(
+    (latest, rule) => (rule.last_verified > latest ? rule.last_verified : latest),
+    "",
+  );
+}

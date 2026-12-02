@@ -42,15 +42,17 @@ const FIELD_NAME_KEYS = {
 function GateMessage({ children }: { children: ReactNode }) {
   const t = useTranslations("Tool.gate");
   return (
-    <EmptyState
-      action={
-        <Link href="/profile" className={buttonClassName("primary")}>
-          {t("goToProfile")}
-        </Link>
-      }
-    >
-      {children}
-    </EmptyState>
+    <div className="max-w-xl">
+      <EmptyState
+        action={
+          <Link href="/profile" className={buttonClassName("primary")}>
+            {t("goToProfile")}
+          </Link>
+        }
+      >
+        {children}
+      </EmptyState>
+    </div>
   );
 }
 

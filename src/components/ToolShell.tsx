@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { Container } from "./Container";
 import { FeedbackLink } from "./FeedbackLink";
 
 /**
@@ -23,23 +24,25 @@ export async function ToolShell({
   const t = await getTranslations("Tool");
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-title">{title}</h1>
-        <p className="text-lead">{description}</p>
-      </header>
+    <Container className="py-8 sm:py-12">
+      <div className="flex flex-col gap-8">
+        <header className="flex max-w-2xl flex-col gap-3">
+          <h1 className="text-title">{title}</h1>
+          <p className="text-lead">{description}</p>
+        </header>
 
-      {children}
+        {children}
 
-      <aside
-        aria-label={t("disclaimerLabel")}
-        className="border-border flex flex-col gap-2 border-t pt-4 text-sm"
-      >
-        <p className="text-muted">{t("disclaimer")}</p>
-        <p>
-          {t("feedbackPrompt")} <FeedbackLink tool={toolId} rulesYear={rulesYear} />
-        </p>
-      </aside>
-    </div>
+        <aside
+          aria-label={t("disclaimerLabel")}
+          className="border-border flex max-w-2xl flex-col gap-2 border-t-2 border-dotted pt-4 text-sm"
+        >
+          <p className="text-muted">{t("disclaimer")}</p>
+          <p>
+            {t("feedbackPrompt")} <FeedbackLink tool={toolId} rulesYear={rulesYear} />
+          </p>
+        </aside>
+      </div>
+    </Container>
   );
 }

@@ -1,9 +1,12 @@
 @import "tailwindcss";
 
 /*
-  DESIGN TOKENS: direction "Calm ledger" (step 13).
+  DESIGN TOKENS: direction "Pay slip on the steppe sky" (redesign after step 15).
   One source of truth. src/design/tokens.test.ts reads this file and checks WCAG AA contrast of
   every pair in both modes, so edit values here and run the tests.
+
+  The idea: the page is the steppe sky, the content is a paper pay slip, and gold (the sun on the
+  flag) marks exactly one thing: the amount you take home. Ink navy carries text and actions.
 
   Colours are --ds-* variables. The light palette is the default; the dark palette follows the
   system setting (no toggle, so there is no stored preference and no flash of the wrong theme).
@@ -11,36 +14,58 @@
 :root {
   color-scheme: light dark;
 
-  --ds-background: #fafaf7;
-  --ds-surface: #ffffff;
-  --ds-foreground: #1b1f23;
-  --ds-muted: #59616b;
-  --ds-border: #e4e2da;
-  --ds-border-strong: #767d86;
-  --ds-accent: #0f766e;
-  --ds-accent-foreground: #ffffff;
-  --ds-accent-soft: #e6f4f1;
+  --ds-background: #d9ebf5; /* steppe sky */
+  --ds-surface: #fffdf7; /* pay-slip paper */
+  --ds-foreground: #0d2238; /* ink */
+  --ds-muted: #4a5f73;
+  --ds-border: #a8c6da;
+  --ds-border-strong: #5f7c93;
+  --ds-accent: #0d2238; /* primary actions */
+  --ds-accent-foreground: #fffdf7;
+  --ds-accent-soft: #c4ddec; /* hover and selected backgrounds */
+  --ds-highlight: #f2b01e; /* the sun: the take-home band, nothing else */
+  --ds-highlight-foreground: #0d2238;
+  --ds-link: #17507f;
   --ds-error: #b42318;
-  --ds-focus: #0f766e;
-  --ds-warning-bg: #fff4d6;
-  --ds-warning-foreground: #7a4b00;
+  --ds-focus: #0d2238;
+  --ds-warning-bg: #fff0c2;
+  --ds-warning-foreground: #6b4300;
+  /* The "where did my salary go" bar. Colours encode the four parts (legend repeats them in text). */
+  --ds-bar-net: #0d2238;
+  --ds-bar-pension: #35688f;
+  --ds-bar-health: #5698c6;
+  --ds-bar-tax: #b87a00;
+  /* The full-width band on the home page (facts section). */
+  --ds-band: #0d2238;
+  --ds-band-foreground: #fffdf7;
+  --ds-band-muted: #c9d8e4;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ds-background: #0e1215;
-    --ds-surface: #161b1f;
-    --ds-foreground: #e7eaee;
-    --ds-muted: #9aa3ad;
-    --ds-border: #2a3138;
-    --ds-border-strong: #7a838d;
-    --ds-accent: #2dd4bf;
-    --ds-accent-foreground: #04211d;
-    --ds-accent-soft: #10302c;
+    --ds-background: #0a1828; /* night steppe */
+    --ds-surface: #12263b;
+    --ds-foreground: #eaf2f8;
+    --ds-muted: #9fb4c6;
+    --ds-border: #25415a;
+    --ds-border-strong: #7f9bb3;
+    --ds-accent: #f2b01e;
+    --ds-accent-foreground: #0d2238;
+    --ds-accent-soft: #1b3652;
+    --ds-highlight: #f2b01e;
+    --ds-highlight-foreground: #0d2238;
+    --ds-link: #8cc4ea;
     --ds-error: #ff8b7e;
-    --ds-focus: #2dd4bf;
+    --ds-focus: #f2b01e;
     --ds-warning-bg: #3a2e10;
     --ds-warning-foreground: #f5c26b;
+    --ds-bar-net: #eaf2f8;
+    --ds-bar-pension: #6fa3cb;
+    --ds-bar-health: #4b86b3;
+    --ds-bar-tax: #f2b01e;
+    --ds-band: #12263b;
+    --ds-band-foreground: #eaf2f8;
+    --ds-band-muted: #9fb4c6;
   }
 }
 
@@ -55,59 +80,87 @@
   --color-accent: var(--ds-accent);
   --color-accent-foreground: var(--ds-accent-foreground);
   --color-accent-soft: var(--ds-accent-soft);
+  --color-highlight: var(--ds-highlight);
+  --color-highlight-foreground: var(--ds-highlight-foreground);
+  --color-link: var(--ds-link);
   --color-error: var(--ds-error);
   --color-focus: var(--ds-focus);
   --color-warning-bg: var(--ds-warning-bg);
   --color-warning-foreground: var(--ds-warning-foreground);
+  --color-bar-net: var(--ds-bar-net);
+  --color-bar-pension: var(--ds-bar-pension);
+  --color-bar-health: var(--ds-bar-health);
+  --color-bar-tax: var(--ds-bar-tax);
+  --color-band: var(--ds-band);
+  --color-band-foreground: var(--ds-band-foreground);
+  --color-band-muted: var(--ds-band-muted);
 
-  /* Inter is loaded in app/[locale]/layout.tsx (Latin + Cyrillic + Cyrillic Extended, which
-     holds the Kazakh letters). The system stack is the fallback while it loads. */
+  /* Onest for text, Unbounded for headings and money. Both are loaded in app/[locale]/layout.tsx
+     with the Cyrillic Extended subset (Kazakh letters). System fonts are the fallback. */
   --font-sans:
-    var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    var(--font-onest), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display:
+    var(--font-unbounded), var(--font-onest), system-ui, -apple-system, "Segoe UI", Roboto,
     sans-serif;
 }
 
 /*
-  TYPE SCALE: five sizes, all rem so they follow the user's browser font size. Headings and the
-  display numeral scale smoothly with the viewport (mobile-first), body text never goes below
-  16px (smaller input text makes iOS zoom the page on focus).
-    text-display  the big take-home figure
+  TYPE SCALE (all rem, so it follows the user's browser font size; headings scale with the
+  viewport, mobile first). Unbounded is wide, so its sizes are set smaller than a normal sans
+  would be. Body text never goes below 16px (smaller input text makes iOS zoom on focus).
+    text-hero     the home page question
+    text-display  the money figures (take-home, totals)
     text-title    page title (h1)
     text-heading  section title (h2)
     text-lead     intro paragraph under a title
     (body is the default; text-sm for hints and fine print)
   SPACING: Tailwind's 4px scale (gap-2, p-4, ...), no arbitrary pixel values.
 */
-@utility text-display {
-  font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
-  line-height: 1.05;
-  font-weight: 650;
+@utility text-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 1.2rem + 4.2vw, 3.8rem);
+  line-height: 1.08;
+  font-weight: 700;
   letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@utility text-display {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.2rem + 3.4vw, 3rem);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 @utility text-title {
-  font-size: clamp(1.75rem, 1.45rem + 1.4vw, 2.25rem);
-  line-height: 1.15;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.4rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 @utility text-heading {
-  font-size: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
   line-height: 1.3;
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 @utility text-lead {
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   line-height: 1.6;
   color: var(--ds-muted);
 }
 
-/* Links: accent colour with an underline (never colour alone). */
+/* Links: link colour with an underline (never colour alone). */
 @utility link {
-  color: var(--ds-accent);
+  color: var(--ds-link);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   &:hover {
@@ -115,13 +168,13 @@
   }
 }
 
-/* Navigation-style links: inherit the text colour, underlined. */
+/* Navigation-style links: inherit the text colour, underlined on hover. */
 @utility link-subtle {
   color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
   &:hover {
-    text-decoration-thickness: 2px;
+    border-bottom-color: currentColor;
   }
 }
 
@@ -133,10 +186,16 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+::selection {
+  background: var(--ds-highlight);
+  color: var(--ds-highlight-foreground);
+}
+
 /* Visible keyboard focus everywhere (accessibility basic), drawn with the focus token. */
 :focus-visible {
-  outline: 2px solid var(--ds-focus);
-  outline-offset: 2px;
+  outline: 3px solid var(--ds-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 /* <main> receives focus from the skip link; a ring around the whole page body is just noise. */
@@ -151,5 +210,38 @@ main:focus {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+  THE PAY SLIP: paper with a scalloped (torn-off) top and bottom edge. Used by the result card
+  and the home page slip. The scallops are painted with the surface colour, so they work on any
+  background and in dark mode.
+*/
+@utility pay-slip {
+  position: relative;
+  background: var(--ds-surface);
+  color: var(--ds-foreground);
+  box-shadow:
+    0 28px 36px -28px color-mix(in srgb, var(--ds-foreground) 55%, transparent),
+    0 1px 0 color-mix(in srgb, var(--ds-foreground) 10%, transparent);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 10px;
+    pointer-events: none;
+    background-size: 18px 10px;
+  }
+  &::before {
+    top: -9px;
+    background-image: radial-gradient(circle at 9px 10px, transparent 6px, var(--ds-surface) 6.6px);
+  }
+  &::after {
+    bottom: -9px;
+    background-image: radial-gradient(circle at 9px 0, transparent 6px, var(--ds-surface) 6.6px);
   }
 }
