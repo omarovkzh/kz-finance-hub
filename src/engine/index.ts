@@ -47,3 +47,4 @@ export {
   type MonthContext,
   type MonthResult,
 } from "./payroll/types";
+export { resolveRateBasisPoints, resolveRuleTenge, resolveTenge } from "./rules/resolve";

@@ -1,7 +1,7 @@
 import { mulDivRound, percentToBasisPoints, toHundredths, type Tenge } from "../money";
 import type { RuleId } from "./ids";
 import { getRule } from "./index";
-import type { RuleSet } from "./schema";
+import type { Rule, RuleSet } from "./schema";
 
 /**
  * Turns a rule into a number the calculation code can use.
@@ -13,7 +13,11 @@ import type { RuleSet } from "./schema";
 
 /** Rule -> whole tenge. Works for units `tenge`, `mrp_multiple` and `mzp_multiple`. */
 export function resolveTenge(set: RuleSet, id: RuleId): Tenge {
-  const rule = getRule(set, id);
+  return resolveRuleTenge(set, getRule(set, id));
+}
+
+/** Same as `resolveTenge`, for a rule object already in hand (multiples use the set's МРП/МЗП). */
+export function resolveRuleTenge(set: RuleSet, rule: Rule): Tenge {
   switch (rule.unit) {
     case "tenge":
       return rule.value;
@@ -22,7 +26,7 @@ export function resolveTenge(set: RuleSet, id: RuleId): Tenge {
     case "mzp_multiple":
       return multiple(rule.value, getRule(set, "mzp.value").value);
     case "percent":
-      throw new TypeError(`Rule ${id} has unit percent; it is a rate, not an amount of tenge`);
+      throw new TypeError(`Rule ${rule.id} has unit percent; it is a rate, not an amount of tenge`);
   }
 }
 

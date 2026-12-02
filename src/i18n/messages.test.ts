@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACT_IDS } from "@/engine/rules/schema";
-import { listRuleSets } from "@/engine";
+import { listRuleSets, RULE_IDS } from "@/engine";
+import { GROUP_ORDER } from "@/lib/ruleView";
 import { flattenMessages, placeholdersOf } from "./flattenMessages";
 import kk from "./messages/kk.json";
 import ru from "./messages/ru.json";
@@ -44,6 +45,8 @@ describe("message files", () => {
       "Metadata.siteName",
       "Profile.fields.employment.options.freelancer",
       "Home.tools.upcoming.mortgage", // "Ипотека" is the same loanword in Kazakh
+      "Sources.page.value.percent", // "{number}%" has no words
+      "Sources.page.value.tenge", // "{number} ₸" has no words
     ]);
     for (const [key, ruMessage] of Object.entries(messagesByLocale.ru)) {
       if (allowedSame.has(key) || key.startsWith("Profile.cities.")) continue;
@@ -66,6 +69,22 @@ describe("messages the rules data points at", () => {
           const text = messagesByLocale[locale][`Assumptions.${assumption.id}`];
           expect(text?.trim(), `${set.id} ${assumption.id} (${locale})`).toBeTruthy();
         }
+      }
+    }
+  });
+
+  it("labels every rule and every rules-page group, in every language", () => {
+    for (const id of RULE_IDS) {
+      for (const locale of routing.locales) {
+        expect(messagesByLocale[locale][`Rules.${id}`]?.trim(), `${id} (${locale})`).toBeTruthy();
+      }
+    }
+    for (const group of GROUP_ORDER) {
+      for (const locale of routing.locales) {
+        expect(
+          messagesByLocale[locale][`Sources.page.groups.${group}`]?.trim(),
+          `${group} (${locale})`,
+        ).toBeTruthy();
       }
     }
   });
