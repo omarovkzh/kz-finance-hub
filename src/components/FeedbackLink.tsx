@@ -6,7 +6,15 @@ import { FEEDBACK_EMAIL, FEEDBACK_FALLBACK_URL } from "@/lib/site";
  * "Report an error / suggest an idea". Carries only the tool id, language and rules year,
  * never profile data or calculation inputs (see lib/feedback.ts).
  */
-export async function FeedbackLink({ tool, rulesYear }: { tool?: string; rulesYear?: number }) {
+export async function FeedbackLink({
+  tool,
+  rulesYear,
+  className = "",
+}: {
+  tool?: string;
+  rulesYear?: number;
+  className?: string;
+}) {
   const t = await getTranslations("Feedback");
   const language = await getLocale();
 
@@ -28,7 +36,7 @@ export async function FeedbackLink({ tool, rulesYear }: { tool?: string; rulesYe
   });
 
   return (
-    <a href={href} className="link">
+    <a href={href} className={`link ${className}`.trim()}>
       {t("link")}
     </a>
   );

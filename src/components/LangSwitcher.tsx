@@ -13,11 +13,24 @@ const ENDONYMS: Record<AppLocale, string> = {
   kk: "Қаз",
 };
 
-/** Full names for screen readers (the visible text is abbreviated). */
-const FULL_NAMES: Record<AppLocale, string> = {
-  ru: "Русский",
-  kk: "Қазақша",
+/**
+ * The rest of each full name, read by screen readers only. The accessible name is the visible
+ * text plus this ("Рус" + "ский"), so it always contains what sighted users see (WCAG 2.5.3,
+ * label in name), which an aria-label with a different word would not guarantee.
+ */
+const HIDDEN_SUFFIX: Record<AppLocale, string> = {
+  ru: "ский",
+  kk: "ақша",
 };
+
+function Label({ locale }: { locale: AppLocale }) {
+  return (
+    <>
+      {ENDONYMS[locale]}
+      <span className="sr-only">{HIDDEN_SUFFIX[locale]}</span>
+    </>
+  );
+}
 
 /**
  * Switches language by linking to the same page in the other locale. Plain links (not buttons)
@@ -36,10 +49,9 @@ export function LangSwitcher({ label }: { label: string }) {
               <span
                 lang={locale}
                 aria-current="true"
-                aria-label={FULL_NAMES[locale]}
                 className="bg-accent text-accent-foreground block rounded-full px-3.5 py-1.5 text-sm font-semibold"
               >
-                {ENDONYMS[locale]}
+                <Label locale={locale} />
               </span>
             ) : (
               <Link
@@ -47,10 +59,9 @@ export function LangSwitcher({ label }: { label: string }) {
                 locale={locale}
                 lang={locale}
                 hrefLang={locale}
-                aria-label={FULL_NAMES[locale]}
                 className="hover:bg-surface block rounded-full px-3.5 py-1.5 text-sm font-semibold"
               >
-                {ENDONYMS[locale]}
+                <Label locale={locale} />
               </Link>
             )}
           </li>

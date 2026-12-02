@@ -89,7 +89,7 @@ export function ResultCard({
   return (
     <article className={`pay-slip ${className}`.trim()}>
       <div className="flex items-start justify-between gap-4 px-5 pt-7 pb-2 sm:px-7">
-        <h3 className="text-heading">{heading}</h3>
+        <h2 className="text-heading">{heading}</h2>
         {stamp !== undefined && (
           <span className="border-muted text-muted shrink-0 rotate-6 rounded-md border-2 px-2 py-0.5 text-sm">
             {stamp}
