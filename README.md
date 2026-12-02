@@ -2,7 +2,7 @@
 
 One financial profile for every personal-finance tool in Kazakhstan. You enter your situation once; every tool reuses it.
 
-**Live demo:** _to be added after the first deployment._
+**Live demo:** https://kz-finance-hub.vercel.app (work in progress; hidden from search engines until launch)
 
 ## What works today
 
