@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SkipLink } from "@/components/SkipLink";
+import { resolveLocale } from "@/i18n/locale";
+import { routing } from "@/i18n/routing";
+import "../globals.css";
+
+// This is the root layout: it lives under the [locale] segment so <html lang> is correct for
+// every page. (Next.js allows a root layout under a dynamic segment.)
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  return {
+    title: { default: t("siteName"), template: `%s | ${t("siteName")}` },
+    description: t("description"),
+  };
+}
+
+export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
+  const locale = await resolveLocale(params);
+
+  return (
+    <html lang={locale} className="h-full antialiased">
+      <body className="flex min-h-full flex-col font-sans">
+        <NextIntlClientProvider>
+          <SkipLink />
+          <SiteHeader />
+          {/* tabIndex -1 lets the skip link move keyboard focus here. */}
+          <main id="main" tabIndex={-1} className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
+            {children}
+          </main>
+          <SiteFooter />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}
